@@ -74,3 +74,22 @@ def test_gradient():
             assert np.allclose(
                 grad_f, grad_ip
             ), f"Assertion failed with\n x = {x}\n grad f(x) = {grad_f}\n grad ip(x) = {grad_ip} @ n = {n}"
+
+
+def test_constant_interpolant():
+    print("\nTesting Smolyak operators with only the constant term ...")
+
+    for node_gen in setup.generate_nodes(n=5, dmin=1, dmax=4):
+
+        k = sorted(np.random.uniform(low=1, high=10, size=node_gen.dim))
+        k /= k[0]
+        d_out = np.random.randint(low=1, high=4)
+        f = setup.TestPolynomial(node_gen=node_gen, k=k, t=0.5, d_out=d_out)
+
+        ip = SmolyakBarycentricInterpolator(node_gen=node_gen, k=k, t=0.5, d_out=d_out, f=f)
+        assert ip.n_f_evals == 1
+
+        x = node_gen.get_random(n=3)
+        f_0 = f(np.array([g(0)[0] for g in node_gen]))
+        assert np.allclose(ip(x), np.broadcast_to(f_0, (3, d_out)))
+        assert np.allclose(ip.gradient(x), 0)
