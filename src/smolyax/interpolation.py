@@ -251,8 +251,8 @@ class SmolyakBarycentricInterpolator:
             _ = self(jax.random.uniform(jax.random.PRNGKey(0), (self.__n_inputs, self.__d_in)))
 
     def __validate_input(self, x: Union[jax.Array, np.ndarray]) -> Union[jax.Array, np.ndarray]:
-        assert bool(self.__compiled_tensor_product_evaluation) == bool(
-            self.__n_2_F
+        assert (
+            self.__compiled_tensor_product_evaluation is not None
         ), "The operator has not yet been set up for a target function via `set_f`."
         x = jnp.asarray(x)
         if x.shape == (self.__d_in,):
